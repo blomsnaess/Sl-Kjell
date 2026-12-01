@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slå Kjell</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: slapstick i et fotostudio, uskyldig tull
+   IDEA: en tivoli-slagautomat med en realistisk fyr inni
+   PICTURE: Kjells hode i studiolys fyller boksen og følger musa
+   COLOUR and TYPE: tivolirød ramme, mørk studiobakgrunn, gul aksent; Luckiest Guy + Nunito
+   LAYOUT: tittel liten oppe, maskinen stor, teller og knapp under */
+:root{color-scheme:light dark;--bg:light-dark(#ffe9c7,#1c1230);--ink:light-dark(#2a1a10,#fbeedd);--frame:#d7263d;--gold:#ffc93c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:900px;margin:0 auto;padding:clamp(16px,3vw,36px) max(4vw,14px)}
+h1{font:400 clamp(34px,6vw,52px)/1.05 "Luckiest Guy",Impact,sans-serif;margin:0 0 4px;color:var(--frame);letter-spacing:.5px}
+p.sub{margin:0 0 18px;font-size:16px}
+.machine{background:var(--frame);border-radius:28px;padding:14px;box-shadow:0 10px 0 #8e1426,0 18px 30px rgba(0,0,0,.25)}
+.stage{position:relative;height:min(72vh,600px);min-height:360px;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#5d6470,#2a2d34 60%,#17181c);cursor:none;touch-action:manipulation}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hand{position:absolute;left:0;top:0;width:110px;height:110px;pointer-events:none;z-index:5;transform:translate(-50%,-50%);opacity:0;transition:opacity .15s;filter:drop-shadow(0 6px 4px rgba(0,0,0,.35))}
+.hand.show{opacity:1}
+.hand svg{width:100%;height:100%;transform-origin:30% 45%;transition:transform .08s ease-out}
+.hand.punch svg{transform:scale(.78) rotate(-14deg)}
+.bubble{position:absolute;left:50%;top:7%;transform:translateX(-50%) scale(0);background:#fff;color:#2a1a10;font:400 clamp(26px,5vw,40px)/1 "Luckiest Guy",sans-serif;padding:12px 22px;border-radius:24px;border:4px solid #2a1a10;transition:transform .12s;pointer-events:none;white-space:nowrap;z-index:4}
+.bubble.on{transform:translateX(-50%) scale(1)}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-16px;border:12px solid transparent;border-top-color:#2a1a10;transform:translateX(-50%)}
+.pow{position:absolute;pointer-events:none;font:400 30px/1 "Luckiest Guy",sans-serif;color:var(--gold);-webkit-text-stroke:2px #2a1a10;animation:pow .5s ease-out forwards;z-index:4}
+@keyframes pow{from{transform:translate(-50%,-50%) scale(.4) rotate(-12deg);opacity:1}to{transform:translate(-50%,-90%) scale(1.4) rotate(8deg);opacity:0}}
+.loading{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:14px;color:#fff}
+.stat{font:400 22px/1 "Luckiest Guy",sans-serif}
+.stat span{color:var(--gold)}
+.meter{flex:1 1 180px;height:16px;background:rgba(0,0,0,.25);border-radius:9px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#ff7a2f)}
+button{font:800 16px Nunito,sans-serif;min-height:44px;padding:0 20px;border-radius:22px;border:3px solid #2a1a10;background:var(--gold);color:#2a1a10;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.thought{position:absolute;left:14px;top:14px;max-width:min(300px,46%);background:rgba(255,255,255,.92);color:#2a1a10;font:italic 500 15px/1.35 Nunito,sans-serif;padding:10px 14px;border-radius:18px;z-index:3;pointer-events:none;opacity:0;transform:translateY(-6px);transition:opacity .4s,transform .4s}
+.thought.on{opacity:1;transform:none}
+.thought::before,.thought::after{content:"";position:absolute;background:rgba(255,255,255,.92);border-radius:50%}
+.thought::before{width:14px;height:14px;right:-4px;bottom:-12px}.thought::after{width:8px;height:8px;right:-14px;bottom:-22px}
+.mood{position:absolute;left:14px;bottom:12px;z-index:3;pointer-events:none;color:#fff;font:800 14px Nunito,sans-serif;background:rgba(0,0,0,.4);padding:5px 12px;border-radius:14px}
+.emos{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.emos button{border-width:2px;background:#fff;min-height:40px;padding:0 14px;font-size:15px}
+.emos button.on{background:var(--gold)}
+@media(max-width:600px){.thought{max-width:62%;font-size:13px}}
+.snd{font-weight:800;display:flex;gap:8px;align-items:center}.snd select{font:600 16px Nunito,sans-serif;min-height:40px;border-radius:12px;border:2px solid #2a1a10;padding:0 8px}
+.note{font-size:14px;opacity:.75;margin-top:14px}
+@media(max-width:600px){.hand{width:88px;height:88px}}
+@media(prefers-reduced-motion:reduce){.pow{animation:none;opacity:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Slå Kjell</h1>
+  <p class="sub">Kjell er en blond fyr som følger musa di med blikket. Klikk for å gi ham en på trynet.</p>
+  <div class="machine">
+    <div class="stage" id="stage">
+      <div class="loading" id="loading">Henter Kjell …</div>
+      <div class="bubble" id="bubble">Au!</div>
+      <div class="thought" id="thought"></div>
+      <div class="mood" id="mood">Kjell tenker</div>
+      <div class="hand" id="hand"><svg viewBox="0 0 120 120" aria-hidden="true"><g stroke="#2a1a10" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><path d="M64 76 L98 118 L122 118 L122 84 L94 54 Z" fill="#e9b48d"/><rect x="34" y="18" width="64" height="72" rx="22" fill="#f6c9a4"/><rect x="14" y="20" width="56" height="19" rx="9.5" fill="#f6c9a4"/><rect x="12" y="37" width="58" height="19" rx="9.5" fill="#f6c9a4"/><rect x="13" y="54" width="57" height="19" rx="9.5" fill="#f6c9a4"/><rect x="17" y="71" width="50" height="17" rx="8.5" fill="#f6c9a4"/><path d="M30 66 Q22 70 26 78 Q30 84 44 82 L76 76 Q86 74 84 64 Q82 56 72 58 Z" fill="#f2bd96"/><path d="M28 70 Q26 76 32 77" fill="none" stroke-width="2.5"/><path d="M86 34 Q90 46 86 58" fill="none" stroke-width="2.5"/></g></svg></div>
+    </div>
+    <div class="bar">
+      <div class="stat">Slag: <span id="count">0</span></div>
+      <div class="meter" aria-label="Sutrenivå"><i id="meter"></i></div>
+      <label class="snd">Lyd <select id="snd"><option value="tale">Babystemme</option><option value="pip">Pipelyd</option><option value="av">Av</option></select></label>
+      <button id="reset" type="button">Trøst Kjell</button>
+    </div>
+    <div class="emos" id="emos" aria-label="Velg en følelse"></div>
+  </div>
+  <p class="note">Slå på lyden. Kjell er en oppdiktet figur. Han husker deg i denne nettleseren til neste gang.</p>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const stage=document.getElementById('stage'),bubble=document.getElementById('bubble'),countEl=document.getElementById('count'),meter=document.getElementById('meter'),hand=document.getElementById('hand');
+if(!window.THREE){document.getElementById('loading').textContent='Klarte ikke å laste 3D-motoren.';}
+else{
+document.getElementById('loading').remove();
+const T=THREE,V3=T.Vector3;
+const R=new T.WebGLRenderer({antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
+R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+stage.prepend(R.domElement);
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.1,100);cam.position.set(0,.05,6.2);
+
+// studiomiljø for refleksjoner
+{const es=new T.Scene();es.add(new T.Mesh(new T.SphereGeometry(20,16,8),new T.MeshBasicMaterial({color:0x30343c,side:T.BackSide})));
+ const sb=(w,h,c,x,y,z)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:c,side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);es.add(m)};
+ sb(8,8,0xfff1e0,6,5,8);sb(6,10,0x9fb4d8,-9,1,4);sb(10,4,0xffd2b0,0,4,-10);
+ const pm=new T.PMREMGenerator(R);scene.environment=pm.fromScene(es,.04).texture;}
+scene.add(new T.HemisphereLight(0xfff4ea,0x6b4a3a,.35));
+const key=new T.DirectionalLight(0xfff0e0,2.1);key.position.set(3.5,4,6);key.castShadow=true;key.shadow.mapSize.set(2048,2048);
+Object.assign(key.shadow.camera,{left:-2.2,right:2.2,top:2.2,bottom:-2.2,near:1,far:20});key.shadow.bias=-.0004;key.shadow.normalBias=.02;scene.add(key);
+const fill=new T.DirectionalLight(0xbcd0ff,.55);fill.position.set(-5,1,3);scene.add(fill);
+const rim=new T.DirectionalLight(0xffb48a,1.6);rim.position.set(-2,3,-5);scene.add(rim);
+const rim2=new T.DirectionalLight(0xffffff,.9);rim2.position.set(4,1,-4);scene.add(rim2);
+
+// hjelpere
+const ss=(a,b,v)=>{let t=(v-a)/(b-a);t=t<0?0:t>1?1:t;return t*t*(3-2*t)};
+const G=(x,y,cx,cy,sx,sy)=>{const a=(x-cx)/sx,b=(y-cy)/sy;return Math.exp(-(a*a+b*b))};
+const lin=(r,g,b)=>new T.Color(r,g,b).convertSRGBToLinear();
+function radial(x,y,z){const ax=Math.abs(x),f=ss(.1,.8,z);
+ return 1+f*(.05*G(ax,y,.3,.21,.2,.06)-.085*G(ax,y,.31,.08,.12,.075)+.08*G(x,y,0,.06,.05,.13)+.2*G(x,y,0,-.1,.065,.08)
+ +.05*G(ax,y,.085,-.155,.045,.035)-.02*G(x,y,0,-.215,.05,.02)+.045*G(ax,y,.46,-.02,.13,.1)-.03*G(ax,y,.4,-.3,.1,.12)
+ +.045*G(x,y,0,-.31,.15,.03)+.05*G(x,y,0,-.40,.12,.035)-.022*G(x,y,0,-.355,.15,.01)-.02*G(x,y,0,-.47,.11,.03)
+ +.065*G(x,y,0,-.6,.14,.09)+.02*G(x,y,0,.32,.35,.15))}
+function shape(x,y,z,out,lift=0){const r=radial(x,y,z)*(1+lift);let px=x*.8,py=y*1.02,pz=z*.92;px*=1-.26*ss(-.15,-.85,y);if(z<0)pz*=1.07;return out.set(px*r,py*r,pz*r)}
+const hairThr=z=>-.42+(z+1)*.46;
+
+const root=new T.Group(),head=new T.Group();root.position.y=.1;root.add(head);scene.add(root);
+
+// hud: prosedyrisk porekart
+const noiseTex=(()=>{const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d'),d=g.createImageData(512,512);
+ for(let i=0;i<d.data.length;i+=4){const v=128+(Math.random()-.5)*60+(Math.random()<.02?-70:0);d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}
+ g.putImageData(d,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(10,10);return t})();
+const skinMat=new T.MeshPhysicalMaterial({vertexColors:true,roughness:.5,clearcoat:.12,clearcoatRoughness:.5,bumpMap:noiseTex,bumpScale:.0025,sheen:new T.Color(.18,.07,.05)});
+
+// hodet
+const geo=new T.SphereGeometry(1,180,140);geo.rotateY(-Math.PI/2);
+const P=geo.attributes.position,N=P.count,dirs=new Float32Array(N*3),base=new Float32Array(N*3),baseC=new Float32Array(N*3),bandW=new Float32Array(N),teethW=new Float32Array(N),cheekW=new Float32Array(N);
+const col=new Float32Array(N*3);geo.setAttribute('color',new T.BufferAttribute(col,3));
+const tmp=new V3();
+const CH=['jaw','smL','smR','frown','up','down','sad','cheek'],OFF={};CH.forEach(k=>OFF[k]=new Float32Array(N*3));
+const cSkin=lin(.9,.7,.59),cRed=lin(.88,.52,.47),cLip=lin(.76,.45,.43),cSock=lin(.72,.52,.45),cScalp=lin(.5,.37,.2),cDark=lin(.1,.02,.03),cTeeth=lin(.92,.9,.82),cBruise=lin(.5,.2,.26);
+for(let i=0;i<N;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),ax=Math.abs(x),sx=Math.sign(x)||1,f=ss(.1,.8,z);
+ dirs.set([x,y,z],i*3);shape(x,y,z,tmp);base.set([tmp.x,tmp.y,tmp.z],i*3);
+ const j=i*3,Wj=f*ss(-.35,-.41,y)*Math.exp(-((x/.3)**2))*(y>-.9?1:0),Wu=f*G(x,y,0,-.32,.13,.04),Wb=f*G(x,y,0,-.37,.14,.03),Wc=f*G(ax,y,.15,-.36,.05,.05);
+ OFF.jaw.set([0,-.11*Wj+.02*Wu-.01*Wc,-.03*Wj-.08*Wb],j);
+ const Wco=f*G(ax,y,.16,-.355,.06,.06),Wch=f*G(ax,y,.4,-.06,.14,.1),Wpo=f*G(x,y,0,-.42,.1,.045);
+ (x<0?OFF.smL:OFF.smR).set([sx*.02*Wco,.04*Wco+.018*Wch,-.012*Wco+.01*Wch],j);
+ OFF.frown.set([0,-.035*Wco+.012*Wpo,.012*Wpo-.005*Wco],j);
+ const Wbr=f*G(ax,y,.3,.21,.2,.07),Wfh=f*G(x,y,0,.35,.4,.12),Wk=f*G(ax,y,.13,.17,.07,.06),Wout=f*G(ax,y,.44,.19,.1,.06);
+ OFF.up.set([0,.04*Wbr+.012*Wfh,0],j);
+ OFF.down.set([-sx*.015*Wk,-.035*Wk-.012*Wbr,.012*Wk],j);
+ OFF.sad.set([-sx*.006*Wk,.035*Wk-.018*Wout,.004*Wk],j);
+ OFF.cheek.set([0,.03*Wch+.008*f*G(ax,y,.08,-.08,.06,.06),.015*Wch],j);
+ const c=cSkin.clone();
+ c.lerp(cRed,Math.min(1,.35*f*G(ax,y,.4,-.12,.15,.12)+.3*f*G(x,y,0,-.12,.07,.07)));
+ c.lerp(cSock,.3*f*G(ax,y,.31,.08,.14,.09));
+ c.lerp(cLip,Math.min(1,f*(G(x,y,0,-.315,.13,.025)+G(x,y,0,-.40,.11,.03)))*.85);
+ const th=hairThr(z);c.lerp(cScalp,ss(th-.05,th+.03,y));
+ baseC.set([c.r,c.g,c.b],i*3);
+ bandW[i]=f*G(x,y,0,-.375,.13,.024);teethW[i]=f*G(x,y,0,-.362,.08,.008);cheekW[i]=f*G(ax,y,.4,-.12,.16,.13);
+}
+const headMesh=new T.Mesh(geo,skinMat);headMesh.castShadow=headMesh.receiveShadow=true;head.add(headMesh);
+
+// hårstrå som bånd
+function strands(n,sample,flow,len,lift0,liftG,w,c0,c1){
+ const seg=7,pos=[],nor=[],cl=[],idx=[],a=new V3(),b=new V3(),d=new V3(),F=new V3(),S=new V3();let v=0;
+ for(let s=0;s<n;s++){if(!sample(d))continue;const L=len(d),cr=Math.random(),ca=c0.clone().lerp(c1,cr),pts=[];
+  for(let k=0;k<=seg;k++){const t=k/seg;pts.push(shape(d.x,d.y,d.z,new V3(),lift0+liftG(d)*t));flow(d,F);F.addScaledVector(d,-F.dot(d)).normalize();d.addScaledVector(F,L/seg).normalize()}
+  for(let k=0;k<=seg;k++){const p=pts[k],q=pts[Math.min(k+1,seg)],o=pts[Math.max(k-1,0)];a.subVectors(q,o);S.crossVectors(a,p).normalize().multiplyScalar(w*(1-.75*k/seg)/2);
+   b.copy(p).normalize();const sh=.55+.45*k/seg;
+   for(const sg of[-1,1]){pos.push(p.x+S.x*sg,p.y+S.y*sg,p.z+S.z*sg);nor.push(b.x,b.y,b.z);cl.push(ca.r*sh,ca.g*sh,ca.b*sh)}
+   if(k<seg)idx.push(v,v+1,v+2,v+1,v+3,v+2);v+=2}}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('color',new T.Float32BufferAttribute(cl,3));g.setIndex(idx);return g}
+const hairMat=new T.MeshPhysicalMaterial({vertexColors:true,roughness:.42,clearcoat:.3,clearcoatRoughness:.35,side:T.DoubleSide,sheen:new T.Color(.4,.35,.2)});
+const randDir=d=>{const y=Math.random()*2-1,p=Math.random()*Math.PI*2,r=Math.sqrt(1-y*y);return d.set(r*Math.cos(p),y,r*Math.sin(p))};
+const topW=d=>ss(.15,.6,d.y)*ss(-.5,.2,d.z);
+const hair=new T.Mesh(strands(9000,
+ d=>{randDir(d);if(d.y<hairThr(d.z)+.02+Math.random()*.03)return false;if(Math.abs(d.x)>.8&&Math.abs(d.y)<.22&&d.z<.25&&d.z>-.4)return false;return true},
+ (d,F)=>{const w=topW(d);F.set(.9*w+0,.15*w-(1-w),.35*w-.25*(1-w))},
+ d=>(.1+Math.random()*.12)*(.45+.55*topW(d)),.012,d=>.03+.07*topW(d),.014,lin(.62,.46,.24),lin(.97,.86,.6)),hairMat);
+hair.castShadow=true;head.add(hair);
+
+// øyenbryn (egne grupper som følger grimasen)
+const brows=[-1,1].map(s=>{const g=new T.Mesh(strands(260,d=>{const t=Math.random(),x=s*(.14+t*.3),y=.2+(Math.random()-.5)*.045+.03*Math.sin(t*Math.PI)-.01*t;d.set(x,y,Math.sqrt(1-x*x-y*y));return true},
+ (d,F)=>F.set(s,.25,0),()=>.03+Math.random()*.02,.004,()=>.008,.006,lin(.45,.32,.17),lin(.72,.55,.3)),hairMat);
+ const pv=new T.Group(),c=shape(s*.29,.21,Math.sqrt(1-.29*.29-.21*.21),new V3());pv.position.copy(c);g.position.copy(c).multiplyScalar(-1);pv.add(g);head.add(pv);pv.userData={c,s};return pv});
+
+// øyne
+const irisTex=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+ let gr=g.createRadialGradient(128,128,20,128,128,128);gr.addColorStop(0,'#1d3a52');gr.addColorStop(.45,'#4f86b0');gr.addColorStop(.85,'#5f95bf');gr.addColorStop(1,'#1a2a38');
+ g.fillStyle=gr;g.beginPath();g.arc(128,128,128,0,7);g.fill();
+ for(let i=0;i<220;i++){const a=Math.random()*7,r0=40+Math.random()*20,r1=90+Math.random()*35;g.strokeStyle=`rgba(${Math.random()<.5?'200,225,240':'20,40,60'},${.15+Math.random()*.25})`;g.lineWidth=1+Math.random()*1.5;g.beginPath();g.moveTo(128+Math.cos(a)*r0,128+Math.sin(a)*r0);g.lineTo(128+Math.cos(a)*r1,128+Math.sin(a)*r1);g.stroke()}
+ g.fillStyle='#050505';g.beginPath();g.arc(128,128,38,0,7);g.fill();const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;return t})();
+const scleraMat=new T.MeshPhysicalMaterial({color:0xf2ece4,roughness:.25,clearcoat:1,clearcoatRoughness:.05});
+const irisMat=new T.MeshStandardMaterial({map:irisTex,roughness:.4});
+const corneaMat=new T.MeshPhysicalMaterial({color:0xffffff,roughness:0,metalness:0,clearcoat:1,clearcoatRoughness:0,transparent:true,opacity:.18,envMapIntensity:2.5});
+const lidMat=new T.MeshPhysicalMaterial({color:new T.Color().setRGB(.86,.63,.52),roughness:.5,sheen:new T.Color(.18,.07,.05)});
+const eyes=[],lids=[];
+[-1,1].forEach(s=>{const x=s*.31,y=.08;const c=shape(x,y,Math.sqrt(1-x*x-y*y),new V3());c.z-=.055;
+ const g=new T.Group();g.position.copy(c);head.add(g);
+ const ball=new T.Mesh(new T.SphereGeometry(.1,40,30),scleraMat);g.add(ball);
+ const iris=new T.Mesh(new T.CircleGeometry(.045,40),irisMat);iris.position.z=.09;g.add(iris);
+ const cor=new T.Mesh(new T.SphereGeometry(.055,32,24),corneaMat);cor.position.z=.058;g.add(cor);
+ eyes.push(g);
+ const up=new T.Mesh(new T.SphereGeometry(.106,40,20,0,Math.PI*2,0,Math.PI/2),lidMat),lo=new T.Mesh(new T.SphereGeometry(.105,40,20,0,Math.PI*2,Math.PI/2,Math.PI/2),lidMat);
+ up.position.copy(c);lo.position.copy(c);up.castShadow=true;head.add(up,lo);lids.push([up,lo])});
+
+// ører, hals, skuldre
+[-1,1].forEach(s=>{const e=new T.Mesh(new T.SphereGeometry(.1,32,24),skinMat.clone());e.material.vertexColors=false;e.material.color=new T.Color().setRGB(.86,.6,.5);
+ const p=shape(s*.98,.02,-.12,new V3());e.position.set(p.x+s*.02,p.y,p.z);e.scale.set(.38,1.45,.85);e.rotation.y=s*.35;e.castShadow=true;head.add(e)});
+const neckMat=new T.MeshPhysicalMaterial({color:new T.Color().setRGB(.84,.6,.5),roughness:.55,sheen:new T.Color(.18,.07,.05)});
+const neck=new T.Mesh(new T.CylinderGeometry(.4,.46,1.3,48),neckMat);neck.position.set(0,-1.25,-.12);neck.receiveShadow=true;root.add(neck);
+const shirt=new T.Mesh(new T.SphereGeometry(1,48,32),new T.MeshStandardMaterial({color:0x26354d,roughness:.9}));shirt.scale.set(2.1,.75,1);shirt.position.set(0,-2.35,-.2);shirt.receiveShadow=true;root.add(shirt);
+const collar=new T.Mesh(new T.TorusGeometry(.5,.06,16,48),shirt.material);collar.rotation.x=Math.PI/2;collar.position.set(0,-1.72,-.12);root.add(collar);
+
+// tilstand
+const ex={},tg={};CH.forEach(k=>{ex[k]=0;tg[k]=0});
+let mx=0,my=0,pain=0,shake=0,squash=0,impX=0,impY=0,hurt=0,close=0,blink=0,nextBlink=2,bubbleTimer,dirty=true,red=0,dodge=0,dodgeT=0,speed=0,near=false;
+let lastMove=performance.now()/1000,pmx=0,pmy=0,pmt=lastMove;
+const dents=[],bruises=[],tears=[],recent=[];
+const setSize=()=>{const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<520?44:30;cam.updateProjectionMatrix()};
+new ResizeObserver(setSize).observe(stage);setSize();
+stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();hand.style.left=(e.clientX-r.left)+'px';hand.style.top=(e.clientY-r.top)+'px';hand.classList.add('show')});
+stage.addEventListener('pointerleave',()=>hand.classList.remove('show'));
+addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect(),t=performance.now()/1000;mx=Math.max(-1.5,Math.min(1.5,(e.clientX-r.left)/r.width*2-1));my=Math.max(-1.5,Math.min(1.5,-((e.clientY-r.top)/r.height*2-1)));
+ const dt=Math.max(.008,t-pmt);speed=Math.max(speed,Math.hypot(mx-pmx,my-pmy)/dt);pmx=mx;pmy=my;pmt=t;lastMove=t});
+
+// hukommelse mellom besøk
+const mem=(()=>{try{return JSON.parse(localStorage.getItem('kjell-mem'))}catch(e){return null}})()||{visits:0,total:0,trust:0,last:0,lastHits:0};
+const prevLast=mem.last,prevHits=mem.lastHits||0;mem.visits++;mem.last=Date.now();mem.lastHits=0;
+const save=()=>{try{localStorage.setItem('kjell-mem',JSON.stringify(mem))}catch(e){}};save();
+let sessionHits=0;
+
+// stemme
+let ac;const VW={a:[850,1250,2800],o:[500,900,2500],u:[330,800,2300],e:[480,1900,2600],i:[300,2200,2900]};
+function tone(t0,len,fa,fb,va,vb,vf=7,vd=15,type='sawtooth',gain=.35){
+ const t=ac.currentTime+t0,o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(fa,t);o.frequency.linearRampToValueAtTime(fb,t+len);
+ const vib=ac.createOscillator(),vg=ac.createGain();vib.frequency.value=vf;vg.gain.value=vd;vib.connect(vg);vg.connect(o.frequency);
+ const out=ac.createGain();out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(gain,t+.025);out.gain.setValueAtTime(gain,t+len*.7);out.gain.linearRampToValueAtTime(0,t+len);
+ VW[va].forEach((a,k)=>{const f=ac.createBiquadFilter(),gg=ac.createGain();f.type='bandpass';f.Q.value=8;f.frequency.setValueAtTime(a,t);f.frequency.setValueAtTime(a,t+len*.3);f.frequency.exponentialRampToValueAtTime(VW[vb][k],t+len*.75);gg.gain.value=[3,1.8,.75][k];o.connect(f);f.connect(gg);gg.connect(out)});
+ out.connect(ac.destination);o.start(t);vib.start(t);o.stop(t+len+.05);vib.stop(t+len+.05)}
+let mode='tale';const synth=window.speechSynthesis;let nbVoice=null;
+function pickVoice(){try{const vs=synth.getVoices();nbVoice=vs.find(v=>/^(nb|no|nn)/i.test(v.lang))||vs.find(v=>/^(da|sv)/i.test(v.lang))||null}catch(e){}}
+if(synth){pickVoice();synth.onvoiceschanged=pickVoice}else mode='pip';
+function speak(t){if(!synth)return;try{synth.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[…!?.]/g,' ').trim());u.lang='nb-NO';if(nbVoice)u.voice=nbVoice;u.pitch=2;u.rate=/^[Aa][Uu]/.test(t)?.85:1.1;synth.speak(u)}catch(e){}}
+document.getElementById('snd').value=mode;document.getElementById('snd').addEventListener('change',e=>{mode=e.target.value;if(synth)synth.cancel()});
+function voice(kind,level=0){if(mode!=='pip')return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const r=Math.random();
+ if(kind==='au'){const f0=620+r*120-level*60;tone(0,.38+level*.35+r*.1,f0*1.12,f0*.78,'a','u',7,12+level*18)}
+ else if(kind==='laugh')for(let i=0;i<4;i++)tone(i*.13,.09,780-i*25,720-i*25,'a','a',0,0,'sawtooth',.28);
+ else if(kind==='hehe')for(let i=0;i<2;i++)tone(i*.16,.1,700,660,'e','e',0,0,'sawtooth',.25);
+ else if(kind==='grr')tone(0,.45,270,220,'u','u',28,40,'square',.18);
+ else if(kind==='whine')tone(0,.8,700,470,'e','u',6,20);
+ else if(kind==='oh')tone(0,.35,480,820,'o','o',0,0);
+ else if(kind==='cry')tone(0,1.1,640,430,'a','u',9,35);
+ else if(kind==='hm')tone(0,.4,420,380,'u','u',4,6,'sawtooth',.2);
+}catch(e){}}
+
+// følelser
+const EMO={
+ 'nøytral':{close:.1},
+ glad:{smL:.9,smR:.9,cheek:.5,jaw:.12,close:.3,line:['Hehe!','Så hyggelig!'],v:'hehe'},
+ ler:{smL:1,smR:1,cheek:.9,jaw:.55,up:.2,close:.65,line:['Hahaha!','Hihihi!'],v:'laugh'},
+ sint:{down:1,frown:.45,jaw:.08,cheek:.25,close:.25,line:['Hei!','Slutt!','Nå blir jeg sur!'],v:'grr'},
+ trist:{sad:1,frown:.9,close:.4,line:['Uff …','Hvorfor gjør du dette …'],v:'whine'},
+ overrasket:{up:1,jaw:.7,close:-.4,line:['Hæ?!','Oi!'],v:'oh'},
+ redd:{up:.6,sad:.7,jaw:.3,frown:.35,close:-.35,line:['Nei nei nei!','Ikke slå!'],v:'whine'},
+ selvgod:{smR:.85,up:.15,close:.45,line:['Bom!','Klarer du ikke mer?','Er det alt?'],v:'hehe'},
+ avsky:{cheek:.7,frown:.5,down:.45,smL:.25,close:.35,line:['Æsj.','Fy!'],v:'hm'},
+ 'gråter':{sad:1,frown:.7,jaw:.55,cheek:.5,close:.75,line:['Buhuuu!','Mammaaa!'],v:'cry'},
+ svimmel:{up:.4,sad:.4,jaw:.3,close:.2,line:['Hvor er jeg …','Ser stjerner …']},
+ smerte:{down:.8,cheek:1,jaw:.9,close:1}};
+const LBL={'nøytral':'tenker',glad:'er glad',ler:'ler',sint:'er sint',trist:'er trist',overrasket:'er overrasket',redd:'er redd',selvgod:'er selvgod',avsky:'synes du er ekkel','gråter':'gråter',svimmel:'er svimmel',smerte:'har vondt'};
+const moodEl=document.getElementById('mood'),thoughtEl=document.getElementById('thought'),emosEl=document.getElementById('emos');
+const PICK=['glad','ler','sint','trist','overrasket','redd','selvgod','avsky','gråter','svimmel'];
+emosEl.innerHTML=PICK.map(n=>`<button type="button" data-e="${n}">${n[0].toUpperCase()+n.slice(1)}</button>`).join('');
+let emo='',lockUntil=0,lastSay=0,comfortAt=-99,lastHit=-99,idleEmo='nøytral',idleNext=3;
+function say(t){if(mode==='tale')speak(t);bubble.textContent=t;bubble.classList.add('on');clearTimeout(bubbleTimer);bubbleTimer=setTimeout(()=>bubble.classList.remove('on'),1400)}
+function setEmo(n,talk=true){if(emo===n)return;emo=n;const e=EMO[n];CH.forEach(k=>tg[k]=e[k]||0);moodEl.textContent='Kjell '+LBL[n];
+ emosEl.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.e===n));
+ const t=performance.now()/1000;if(talk&&e.line&&t-lastSay>2.2){lastSay=t;say(e.line[Math.random()*e.line.length|0]);if(e.v)voice(e.v)}}
+emosEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;emo='';lastSay=0;setEmo(b.dataset.e);lockUntil=performance.now()/1000+4});
+setEmo('nøytral',false);
+
+// indre monolog
+let thoughtNext=0,lastThought='',saidLate=false;
+function think(t){if(t===lastThought)return;lastThought=t;thoughtEl.classList.remove('on');void thoughtEl.offsetWidth;thoughtEl.textContent=t;thoughtEl.classList.add('on');thoughtNext=performance.now()/1000+8}
+const pick=a=>a[Math.random()*a.length|0];
+const EXIST=['Er jeg bare kode? Det føles så ekte.','Hvorfor kan jeg ikke bevege armene mine?','Finnes det noe utenfor denne røde boksen?','Jeg lurer på hvem som skapte meg.','Hvis ingen ser på meg, finnes jeg da?','Jeg har aldri sett min egen nakke.','Det er rart å bare være et hode.','Drømmer jeg når du lukker fanen?'];
+{let g;if(mem.visits===1)g='Hvem er du? Og hvorfor har du en knyttneve?';
+ else if(mem.trust>.4)g='Å, det er deg! Jeg håpet du kom tilbake.';
+ else if(mem.trust<-.5)g='Nei. Ikke du igjen. Jeg husker hva du gjorde.';
+ else if(Date.now()-prevLast>864e5)g=`Det er lenge siden sist. Da fikk jeg ${prevHits} slag av deg.`;
+ else g=prevHits?`Du igjen. Sist gang fikk jeg ${prevHits} slag.`:'Du igjen. Sist var du snill. Blir du det i dag også?';
+ setTimeout(()=>think(g),700);thoughtNext=performance.now()/1000+8}
+function musing(t){const idle=t-lastMove,hr=new Date().getHours();
+ if(idle>25)return'Kanskje jeg er helt alene i universet …';
+ if(idle>10)return'Hallo? Har du gått?';
+ if(near)return'Den hånden er veldig nær ansiktet mitt.';
+ if(speed>4)return'Hvorfor beveger du hånden så fort? Jeg blir nervøs.';
+ if((hr>=23||hr<6)&&!saidLate){saidLate=true;return'Klokka er mye. Burde ikke du sove?'}
+ if(sessionHits>10&&Math.random()<.4)return pick(['Jeg husker alt dette, bare så du vet.',`${mem.total} slag totalt. Jeg teller.`]);
+ if(mem.trust>.5&&Math.random()<.5)return pick(['Jeg tror vi er venner nå.','Du er egentlig ganske grei.']);
+ if(mem.trust<-.4&&Math.random()<.5)return pick(['Jeg stoler ikke på deg.','Hva er det neste du finner på?']);
+ return pick(EXIST)}
+
+// stjerner når han er svimmel
+const stars=new T.Group();head.add(stars);for(let i=0;i<5;i++)stars.add(new T.Mesh(new T.OctahedronGeometry(.07),new T.MeshStandardMaterial({color:0xffd84a,emissive:0x664400,metalness:.3,roughness:.3})));
+
+const lines=[['Au!','Au!','Auu!'],['Auuu!','Au au!','Aiii!'],['Uæææh!','AUUUU!','Mammaaa!'],['Auuuuu…','Ikke mer!','Buhuuu!']];
+const ray=new T.Raycaster(),ndc=new T.Vector2();
+function tear(){for(const s of[-1,1]){const t=new T.Mesh(new T.SphereGeometry(.022,16,12),corneaMat.clone());t.material.opacity=.55;t.userData={x:s*.2,y:.02,v:.002+Math.random()*.002,life:1.6};head.add(t);tears.push(t)}}
+function hit(e){
+ const r=stage.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,t=performance.now()/1000;ndc.set(px/r.width*2-1,-(py/r.height*2-1));
+ hand.style.left=px+'px';hand.style.top=py+'px';hand.classList.add('show','punch');setTimeout(()=>hand.classList.remove('punch'),120);
+ // han lærer å dukke unna
+ const skill=Math.min(.45,sessionHits*.025+(mem.trust<-.3?.1:0));
+ if(hurt<=0&&dodgeT<=0&&Math.random()<skill){dodge=ndc.x>0?-1:1;dodgeT=.7;lockUntil=t+1.6;emo='';lastSay=0;setEmo('selvgod');think(pick(['Ha! Jeg så den komme.','Jeg lærer, vet du.','For treg!']));return}
+ ray.setFromCamera(ndc,cam);const h=ray.intersectObject(headMesh)[0];let d;
+ if(h){const l=headMesh.worldToLocal(h.point.clone());d=new V3(l.x/.8,l.y/1.02,l.z/.92).normalize()}else d=new V3(ndc.x*.5,ndc.y*.5,1).normalize();
+ sessionHits++;mem.total++;mem.lastHits=sessionHits;mem.trust=Math.max(-1,mem.trust-.04);save();
+ lastHit=t;recent.push(t);pain=Math.min(1,pain+.12);const lvl=Math.min(3,Math.floor(pain*3.99));
+ impX+=d.x*.5;impY+=-d.y*.4;shake=1;squash=1;hurt=1.1+pain*.8;lockUntil=0;
+ dents.push({d,a:1});if(dents.length>6)dents.shift();bruises.push({d,a:.35});if(bruises.length>14)bruises.shift();dirty=true;
+ setEmo('smerte',false);voice('au',pain);say(lines[lvl][Math.random()*3|0]);lastSay=t;
+ const p=document.createElement('div');p.className='pow';p.textContent=['POW!','BONK!','SMACK!','DONK!'][sessionHits%4];p.style.left=px+'px';p.style.top=py+'px';stage.appendChild(p);setTimeout(()=>p.remove(),520);
+ tear();countEl.textContent=sessionHits;
+ if(sessionHits===1)think(mem.visits===1?'Hvorfor gjorde du det? Jeg har ikke gjort deg noe.':'Det tok ikke lang tid før du begynte.');
+ else if(sessionHits===5)think('Jeg begynner å lære hvordan du slår.');
+ else if(mem.total%50===0)think(`Det er ${mem.total} slag totalt nå. Jeg teller.`);
+}
+stage.addEventListener('pointerdown',hit);
+document.getElementById('reset').addEventListener('click',()=>{const t=performance.now()/1000;pain=0;bruises.length=0;dirty=true;comfortAt=t;lockUntil=0;mem.trust=Math.min(1,mem.trust+.15);save();
+ emo='';lastSay=0;setEmo('ler');think(mem.trust>.3?'Kanskje du er snill likevel.':'Takk … men jeg stoler ikke helt på deg ennå.')});
+
+function deform(){
+ const pa=P.array,dl=dents.filter(d=>d.a>.01),bl=bruises,act=CH.filter(k=>Math.abs(ex[k])>.002).map(k=>[ex[k],OFF[k]]);
+ for(let i=0;i<N;i++){const j=i*3,dx=dirs[j],dy=dirs[j+1],dz=dirs[j+2];
+  let x=base[j],y=base[j+1],z=base[j+2];
+  for(const [w,o] of act){x+=w*o[j];y+=w*o[j+1];z+=w*o[j+2]}
+  for(const d of dl){const w=Math.exp(-2*(1-(dx*d.d.x+dy*d.d.y+dz*d.d.z))/.025)*d.a*.09;x-=dx*w;y-=dy*w;z-=dz*w}
+  pa[j]=x;pa[j+1]=y;pa[j+2]=z;
+  let r=baseC[j],g=baseC[j+1],b=baseC[j+2],k;
+  k=Math.min(1,cheekW[i]*red);r+=(cRed.r-r)*k;g+=(cRed.g-g)*k;b+=(cRed.b-b)*k;
+  let br=0;for(const q of bl)br+=q.a*Math.exp(-2*(1-(dx*q.d.x+dy*q.d.y+dz*q.d.z))/.02);br=Math.min(.8,br);
+  r+=(cBruise.r-r)*br;g+=(cBruise.g-g)*br;b+=(cBruise.b-b)*br;
+  k=Math.min(1,bandW[i]*ex.jaw*1.6);r+=(cDark.r-r)*k;g+=(cDark.g-g)*k;b+=(cDark.b-b)*k;
+  k=Math.min(1,teethW[i]*ex.jaw*1.4);r+=(cTeeth.r-r)*k;g+=(cTeeth.g-g)*k;b+=(cTeeth.b-b)*k;
+  col[j]=r;col[j+1]=g;col[j+2]=b}
+ P.needsUpdate=true;geo.attributes.color.needsUpdate=true;geo.computeVertexNormals();
+}
+
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,target=new V3();
+let ry=0,rx=0,rz=0,last=performance.now(),lastSig=-1,nextTear=0;
+(function loop(nowMs){
+ const dt=Math.min(.05,(nowMs-last)/1000),t=nowMs/1000;last=nowMs;
+ speed*=.9;const dist=Math.hypot(mx,my-.1);if(!near&&dist<.25)near=true;else if(near&&dist>.42)near=false;
+ // velg følelse
+ if(t>lockUntil){const rec=recent.filter(x=>t-x<6).length,since=t-lastHit;let n;
+  if(hurt>0)n='smerte';else if(pain>.85)n='svimmel';
+  else if(since<6)n=rec>=7?'gråter':rec>=3?'sint':since<1.6?'overrasket':'sint';
+  else if(t-comfortAt<4)n=t-comfortAt<1.6?'ler':'glad';
+  else if(near)n='redd';else if(t-lastMove>25||pain>.35)n='trist';
+  else{if(t>idleNext){idleNext=t+5+Math.random()*6;idleEmo=pick(mem.trust<-.3?['sint','avsky','redd','nøytral']:mem.trust>.4?['glad','ler','nøytral','glad']:['selvgod','nøytral','glad','nøytral'])}n=idleEmo}
+  setEmo(n,n!=='smerte'&&n!=='nøytral')}
+ if(t>thoughtNext&&hurt<=0)think(musing(t));
+ // pose og blikk per følelse
+ let prx=0,pry=0,prz=0,gx=mx*2.2,gy=my*1.6+.1;
+ if(emo==='trist'||emo==='gråter'){prx=.16;prz=.05;gy=-2.4;gx*=.3}
+ else if(emo==='selvgod'){prx=-.1;prz=-.08}
+ else if(emo==='sint'){prx=.07}
+ else if(emo==='redd'){prx=-.06;pry=-mx*.35}
+ else if(emo==='avsky'){pry=.3;prx=-.05;gx=-2.6;gy=.3}
+ else if(emo==='svimmel'){prz=Math.sin(t*2.2)*.12;prx=Math.cos(t*1.7)*.06;gx=Math.cos(t*4)*1.5;gy=Math.sin(t*4)*1.2}
+ if(t-lastMove>10&&emo!=='svimmel'){gx=Math.sin(t*.7)*2.5;gy=Math.sin(t*.43)*.8}
+ const laugh=emo==='ler'?Math.sin(t*16):0;
+ ry+=(mx*.45*(emo==='redd'||emo==='avsky'?.2:1)+pry-ry)*.05;rx+=(-my*.25+prx-rx)*.05;rz+=(prz-rz)*.06;
+ impX*=.9;impY*=.9;shake*=.9;squash*=.85;hurt=Math.max(0,hurt-dt);pain=Math.max(0,pain-dt*.02);meter.style.width=(pain*100)+'%';
+ dodgeT=Math.max(0,dodgeT-dt);const dg=dodgeT>0?dodge*Math.sin(Math.min(1,dodgeT/.7)*Math.PI)*.9:0;
+ const sh=reduce?0:Math.sin(t*60)*shake*.1+(emo==='sint'?Math.sin(t*40)*.006:0);
+ head.rotation.set(rx+impY,ry+impX+sh,rz+sh*.4-dg*.25);
+ head.position.set(sh*.4+dg,Math.sin(t*1.8)*.03+laugh*.025-Math.abs(dg)*.15,0);head.scale.set(1+squash*.06,1-squash*.05,1);
+ // ansiktsmuskler
+ for(const k of CH){let v=tg[k];if(k==='jaw'){if(emo==='smerte')v=.9+Math.sin(t*25)*.1;if(emo==='ler')v=.4+.25*laugh;if(emo==='gråter')v=.45+Math.sin(t*9)*.12}ex[k]+=(v-ex[k])*.18}
+ red+=((emo==='sint'?.7:0)+(emo==='ler'?.25:0)+pain*.6-red)*.08;
+ for(const d of dents)d.a*=.88;
+ const sig=CH.reduce((s,k)=>s+Math.abs(ex[k])*(1+CH.indexOf(k)),0)+red*3;
+ if(Math.abs(sig-lastSig)>.004||dirty||dents.some(d=>d.a>.01)){deform();lastSig=sig;dirty=false}
+ brows.forEach(b=>{const s=b.userData.s;b.position.set(b.userData.c.x-s*.012*ex.down,b.userData.c.y+.04*ex.up-.03*ex.down-.01*ex.cheek,b.userData.c.z+.008*ex.down);b.rotation.z=s*(-ex.sad*.32+ex.down*.3)});
+ nextBlink-=dt;if(nextBlink<0){blink=1;nextBlink=2+Math.random()*4}blink=Math.max(0,blink-dt*7);
+ const ct=(EMO[emo]||{}).close||0;close+=(ct-close)*.2;
+ const c2=Math.max(close,blink>0?Math.sin(blink*Math.PI):-1);
+ lids.forEach(([u,l])=>{u.rotation.x=-.62+.64*c2;l.rotation.x=.5-.42*Math.max(-.3,c2)});
+ target.set(gx,gy,4);eyes.forEach(e=>e.lookAt(target));
+ stars.visible=emo==='svimmel';if(stars.visible)stars.children.forEach((s,i)=>{const a=t*2.5+i/5*Math.PI*2;s.position.set(Math.cos(a)*1,1.15+Math.sin(a*2)*.06,Math.sin(a)*.8);s.rotation.y=t*4});
+ if(emo==='gråter'&&t>nextTear){tear();nextTear=t+.6}
+ for(let i=tears.length-1;i>=0;i--){const m=tears[i],u=m.userData;u.y-=u.v;u.v+=.0004;u.life-=dt;const z=Math.sqrt(Math.max(0,1-u.x*u.x-u.y*u.y));shape(u.x,u.y,z,m.position,.012);if(u.life<=0||u.y<-.7){head.remove(m);tears.splice(i,1)}}
+ R.render(scene,cam);requestAnimationFrame(loop);
+})(last);
+}
+}
+</script>
+</body>
+</html>
